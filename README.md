@@ -41,7 +41,7 @@
 Клонируйте репозиторий и перейдите в каталог проекта:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/allayar27/simple_app.git
 cd simple_app
 ```
 
@@ -195,33 +195,6 @@ docker compose exec php php artisan test
 docker compose exec php php artisan test --filter=LivewireDemoTest
 ```
 
-Форматирование PHP-кода:
-
-```bash
-docker compose exec php vendor/bin/pint
-```
-
-## Полезные команды
-
-Очистить кэши Laravel:
-
-```bash
-docker compose exec php php artisan optimize:clear
-```
-
-Очистить только Blade-кэш:
-
-```bash
-docker compose exec php php artisan view:clear
-```
-
-Пересобрать и перезапустить весь проект:
-
-```bash
-npm run build
-docker compose up -d --build
-```
-
 ## Переменные окружения
 
 Основные настройки находятся в `.env`:
@@ -233,75 +206,3 @@ APP_DEBUG=true
 APP_URL=http://localhost:8080
 DB_CONNECTION=sqlite
 ```
-
-Файл `.env` содержит локальные и секретные значения и не должен попадать в Git. В репозитории хранится только `.env.example`.
-
-Docker Compose загружает Laravel-переменные через `env_file`. Путь к SQLite переопределяется в `docker-compose.yml`, потому что внутри контейнера база находится в Docker volume.
-
-## Структура проекта
-
-```text
-app/Livewire/                 Livewire-компоненты каталога и модального окна
-app/Models/                   модели Product и Category
-database/factories/           фабрики тестовых данных
-database/migrations/          миграции SQLite
-database/seeders/             сидеры категорий и продуктов
-resources/views/livewire/     Blade-шаблоны Livewire
-resources/views/components/   кастомная пагинация
-docker/php/                   PHP image, entrypoint и OPcache
-docker/nginx/                 конфигурация Nginx
-tests/Feature/                Feature-тесты приложения
-```
-
-## Решение проблем
-
-### Изменения Blade не появились
-
-Обычно достаточно обновить страницу. При необходимости очистите Blade-кэш:
-
-```bash
-docker compose exec php php artisan view:clear
-```
-
-### Изменения CSS не появились
-
-Пересоберите frontend:
-
-```bash
-npm run build
-```
-
-После этого выполните жёсткое обновление страницы в браузере.
-
-### Ошибка `Vite manifest not found`
-
-Frontend-ассеты ещё не собраны:
-
-```bash
-npm ci
-npm run build
-```
-
-### Ошибка `No application encryption key has been specified`
-
-Сгенерируйте `APP_KEY` и пересоздайте PHP-контейнер:
-
-```bash
-docker compose run --rm --no-deps php php artisan key:generate
-docker compose up -d --force-recreate php
-```
-
-### Порт 8080 занят
-
-Измените порт Nginx в `docker-compose.yml`:
-
-```yaml
-ports:
-  - "8081:80"
-```
-
-После этого обновите `APP_URL` в `.env` и перезапустите сервисы.
-
-## Лицензия
-
-Проект распространяется по лицензии MIT.
